@@ -5,7 +5,7 @@
     "slug": "snack-bf64b5f1-978f-487c-b29f-bb8b09b006fc",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./FPL_HSE_Logo.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
