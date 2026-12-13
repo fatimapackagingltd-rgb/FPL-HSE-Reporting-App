@@ -12,12 +12,10 @@
     },
     "android": {
       "package": "com.fatimapackaging.fplhsereporting",
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+     "adaptiveIcon": {
+  "backgroundColor": "#176B4B",
+  "foregroundImage": "./FPL_HSE_Logo.png"
+}
     },
     "web": {
       "favicon": "./assets/favicon.png"
