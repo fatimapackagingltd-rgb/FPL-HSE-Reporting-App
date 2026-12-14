@@ -5,16 +5,16 @@
     "slug": "snack-bf64b5f1-978f-487c-b29f-bb8b09b006fc",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./FPL_HSE_Logo.png",
+   "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.fatimapackaging.fplhsereporting",
-     "adaptiveIcon": {
+"adaptiveIcon": {
   "backgroundColor": "#176B4B",
-  "foregroundImage": "./FPL_HSE_Logo.png"
+  "foregroundImage": "./assets/icon.png"
 }
     },
     "web": {
