@@ -81,6 +81,28 @@ const [isHSEAdmin, setIsHSEAdmin] = useState(false);
   const [employeeProfiles, setEmployeeProfiles] = useState([]);
 const [loadingEmployees, setLoadingEmployees] = useState(false);
 const [loadingHSEData, setLoadingHSEData] = useState(false);
+  const pickObservationImage = async () => {
+  const permission =
+    await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+  if (!permission.granted) {
+    Alert.alert(
+      'Permission Required',
+      'Please allow photo access to attach an observation picture.'
+    );
+    return;
+  }
+
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsEditing: true,
+    quality: 0.7,
+  });
+
+  if (!result.canceled) {
+    setObservationImage(result.assets[0]);
+  }
+};
 const checkHSEAdmin = async () => {
   const { data, error } = await supabase.rpc('is_hse_admin');
 
