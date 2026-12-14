@@ -1894,12 +1894,13 @@ const styles = StyleSheet.create({
   selected: {
     backgroundColor: GREEN
   },
-  navigation: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    padding: 16,
-    backgroundColor: 'white'
-  },
+ navigation: {
+  flexDirection: 'row',
+  justifyContent: 'space-around',
+  paddingTop: 16,
+  paddingBottom: 35,
+  backgroundColor: 'white'
+},
   empty: {
     color: '#777',
     marginTop: 20
