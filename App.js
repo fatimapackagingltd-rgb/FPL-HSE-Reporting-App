@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
-import { File } from 'expo-file-system';
+import { decode } from 'base64-arraybuffer';
 const GREEN = '#176B4B';
 
 
@@ -70,6 +70,7 @@ const Options = ({ label, values, selected, onSelect }) => (
 export default function App() {
   const [page, setPage] = useState('Home');
   const [observationImage, setObservationImage] = useState(null);
+  const [observationPhotos, setObservationPhotos] = useState({});
   const [currentUser, setCurrentUser] = useState(null);
 const [employeeProfile, setEmployeeProfile] = useState(null);
 const [isHSEAdmin, setIsHSEAdmin] = useState(false);
@@ -94,14 +95,38 @@ const [loadingHSEData, setLoadingHSEData] = useState(false);
   }
 
   const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
-    allowsEditing: true,
-    quality: 0.7,
-  });
+  mediaTypes: ['images'],
+  allowsEditing: true,
+  quality: 0.7,
+  base64: true,
+});
 
   if (!result.canceled) {
     setObservationImage(result.assets[0]);
   }
+};
+const viewObservationPhoto = async (observationId) => {
+  const extensions = ['jpg', 'png', 'webp'];
+
+  for (const extension of extensions) {
+    const { data, error } = await supabase
+      .storage
+      .from('ua-uc-evidence')
+      .createSignedUrl(
+        `${observationId}/observation.${extension}`,
+        3600
+      );
+
+    if (!error && data?.signedUrl) {
+      setObservationPhotos(prev => ({
+        ...prev,
+        [observationId]: data.signedUrl
+      }));
+      return;
+    }
+  }
+
+  alert('No observation photo found for this report.');
 };
 const checkHSEAdmin = async () => {
   const { data, error } = await supabase.rpc('is_hse_admin');
@@ -435,19 +460,28 @@ const submit = async () => {
   }
   let photoUploadError = null;
 
-  if (observationImage) {
+    if (observationImage) {
     try {
-      const file = new File(observationImage.uri);
-      const fileBuffer = await file.arrayBuffer();
+      if (!observationImage.base64) {
+        throw new Error('Photo data is missing. Please select the photo again.');
+      }
+
+      const mimeType = observationImage.mimeType || 'image/jpeg';
+
+      const extension =
+        mimeType === 'image/png' ? 'png' :
+        mimeType === 'image/webp' ? 'webp' : 'jpg';
+
+      const filePath = `${data.id}/observation.${extension}`;
 
       const { error: uploadError } = await supabase
         .storage
         .from('ua-uc-evidence')
         .upload(
-          `${data.id}/observation`,
-          fileBuffer,
+          filePath,
+          decode(observationImage.base64),
           {
-            contentType: observationImage.mimeType || 'image/jpeg',
+            contentType: mimeType,
             upsert: false
           }
         );
@@ -953,7 +987,36 @@ setPage('Home');
         Observation Details:
       </Text>
       <Text>{r.observed_details || 'N/A'}</Text>
+<TouchableOpacity
+  onPress={() => viewObservationPhoto(r.id)}
+  style={{
+    backgroundColor: '#176B4B',
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 10
+  }}
+>
+  <Text style={{
+    color: '#FFFFFF',
+    textAlign: 'center',
+    fontWeight: 'bold'
+  }}>
+    View Observation Photo
+  </Text>
+</TouchableOpacity>
 
+{observationPhotos[r.id] && (
+  <Image
+    source={{ uri: observationPhotos[r.id] }}
+    style={{
+      width: 220,
+      height: 220,
+      marginTop: 10,
+      borderRadius: 8
+    }}
+    resizeMode="contain"
+  />
+)}
       <Text style={{ fontWeight: 'bold', marginTop: 8 }}>
         Corrective Actions:
       </Text>
