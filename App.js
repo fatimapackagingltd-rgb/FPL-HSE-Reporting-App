@@ -69,6 +69,7 @@ const Options = ({ label, values, selected, onSelect }) => (
 
 export default function App() {
   const [page, setPage] = useState('Home');
+  const [observationImage, setObservationImage] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
 const [employeeProfile, setEmployeeProfile] = useState(null);
 const [isHSEAdmin, setIsHSEAdmin] = useState(false);
