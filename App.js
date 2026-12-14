@@ -459,10 +459,25 @@ const submit = async () => {
       photoUploadError = uploadError.message;
     }
   }
-  setReports(prev => [data, ...prev]);
+    setReports(prev => [data, ...prev]);
   setDetails('');
   setArea('');
-  alert('Observation submitted successfully. Report No: ' + data.report_no);
+  setObservationImage(null);
+
+  if (photoUploadError) {
+    alert(
+      'Observation submitted successfully. Report No: ' +
+      data.report_no +
+      '\n\nHowever, photo upload failed: ' +
+      photoUploadError
+    );
+  } else {
+    alert(
+      'Observation submitted successfully. Report No: ' +
+      data.report_no
+    );
+  }
+
   setPage('Reports');
 };
 
