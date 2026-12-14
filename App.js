@@ -1,16 +1,17 @@
 import { supabase } from './supabaseClient';
 import AuthScreen from './AuthScreen';
 import React, { useState, useEffect } from 'react';
+
 import {
   View, Text, TextInput, ScrollView,
   TouchableOpacity, StyleSheet, SafeAreaView,
-  Image, Alert
+  Image, Alert, KeyboardAvoidingView, Platform
 } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
 import { decode } from 'base64-arraybuffer';
-const GREEN = '#176B4B';
 
+const GREEN = '#176B4B';
 
 // FIX: Components moved outside App to prevent remounting
 // after every state update and keystroke.
@@ -69,6 +70,7 @@ const Options = ({ label, values, selected, onSelect }) => (
 
 export default function App() {
   const [page, setPage] = useState('Home');
+  const [type, setType] = useState('');
   const [observationImage, setObservationImage] = useState(null);
   const [observationPhotos, setObservationPhotos] = useState({});
   const [currentUser, setCurrentUser] = useState(null);
@@ -548,7 +550,11 @@ if (!currentUser) {
   );
 }
   return (
-    <SafeAreaView style={styles.container}>
+  <SafeAreaView style={styles.container}>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <View style={styles.header}>
         <Text style={styles.logo}>FPL</Text>
         <View>
@@ -1778,7 +1784,8 @@ setPage('Home');
             </Text>
           </TouchableOpacity>
         ))}
-      </View>
+       </View>
+        </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -1894,11 +1901,11 @@ const styles = StyleSheet.create({
   selected: {
     backgroundColor: GREEN
   },
- navigation: {
+  navigation: {
   flexDirection: 'row',
   justifyContent: 'space-around',
   paddingTop: 16,
-  paddingBottom: 35,
+  paddingBottom: 70,
   backgroundColor: 'white'
 },
   empty: {
