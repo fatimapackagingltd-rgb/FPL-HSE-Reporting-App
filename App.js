@@ -433,7 +433,32 @@ const submit = async () => {
     alert('Report submission failed: ' + error.message);
     return;
   }
+  let photoUploadError = null;
 
+  if (observationImage) {
+    try {
+      const file = new File(observationImage.uri);
+      const fileBuffer = await file.arrayBuffer();
+
+      const { error: uploadError } = await supabase
+        .storage
+        .from('ua-uc-evidence')
+        .upload(
+          `${data.id}/observation`,
+          fileBuffer,
+          {
+            contentType: observationImage.mimeType || 'image/jpeg',
+            upsert: false
+          }
+        );
+
+      if (uploadError) {
+        photoUploadError = uploadError.message;
+      }
+    } catch (uploadError) {
+      photoUploadError = uploadError.message;
+    }
+  }
   setReports(prev => [data, ...prev]);
   setDetails('');
   setArea('');
