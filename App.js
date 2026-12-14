@@ -251,6 +251,27 @@ const loadEmployeeProfiles = async () => {
   setLoadingEmployees(false);
 };
 
+useEffect(() => {
+  const channel = supabase
+    .channel('employee-profile-approvals')
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'profiles'
+      },
+      () => {
+        loadEmployeeProfiles();
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}, []);
+
 const updateEmployeeAccount = async (employeeId, updates) => {
   const { error } = await supabase
     .from('profiles')
@@ -1584,6 +1605,71 @@ setPage('Home');
       }}>
         Back to Home
       </Text>
+
+<Text style={styles.heading}>
+  Pending User Approvals
+</Text>
+
+{loadingEmployees ? (
+  <Text>Loading pending approvals...</Text>
+) : employeeProfiles.filter(employee =>
+  !employee.approval_status ||
+  employee.approval_status === 'Pending'
+).length === 0 ? (
+  <Text style={styles.empty}>
+    No pending user approvals.
+  </Text>
+) : (
+  employeeProfiles
+    .filter(employee =>
+      !employee.approval_status ||
+      employee.approval_status === 'Pending'
+    )
+    .map(employee => (
+      <View
+        key={employee.id}
+        style={{
+          backgroundColor: '#FFFFFF',
+          padding: 15,
+          borderRadius: 10,
+          marginBottom: 12
+        }}
+      >
+        <Text style={{
+          fontWeight: 'bold',
+          fontSize: 16,
+          color: '#176B4B'
+        }}>
+          {employee.employee_name || 'N/A'}
+        </Text>
+
+        <Text>PF Number: {employee.pf_number || 'N/A'}</Text>
+        <Text>Department: {employee.departments?.name || 'N/A'}</Text>
+        <Text>Approval: Pending</Text>
+
+        <TouchableOpacity
+          onPress={() => updateEmployeeAccount(employee.id, {
+            approval_status: 'Approved',
+            active: true
+          })}
+          style={{
+            backgroundColor: '#176B4B',
+            padding: 11,
+            borderRadius: 8,
+            marginTop: 10
+          }}
+        >
+          <Text style={{
+            color: '#FFFFFF',
+            textAlign: 'center',
+            fontWeight: 'bold'
+          }}>
+            Approve Employee
+          </Text>
+        </TouchableOpacity>
+      </View>
+    ))
+)}
 
 <Text style={styles.heading}>
   Employee Account Management
