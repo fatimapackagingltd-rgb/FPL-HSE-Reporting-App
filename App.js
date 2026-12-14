@@ -651,7 +651,50 @@ if (!currentUser) {
       placeholder="Describe the unsafe act or condition..."
       multiline
     />
+<Text style={{
+  fontWeight: 'bold',
+  marginTop: 15,
+  marginBottom: 8
+}}>
+  Observation Picture (Optional)
+</Text>
 
+<TouchableOpacity
+  onPress={pickObservationImage}
+  style={{
+    backgroundColor: '#176B4B',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center'
+  }}
+>
+  <Text style={{ color: '#FFFFFF', fontWeight: 'bold' }}>
+    {observationImage ? 'Change Picture' : 'Upload Picture'}
+  </Text>
+</TouchableOpacity>
+
+{observationImage && (
+  <View style={{ marginTop: 10 }}>
+    <Image
+      source={{ uri: observationImage.uri }}
+      style={{
+        width: 180,
+        height: 180,
+        borderRadius: 8
+      }}
+      resizeMode="cover"
+    />
+
+    <TouchableOpacity
+      onPress={() => setObservationImage(null)}
+      style={{ marginTop: 8 }}
+    >
+      <Text style={{ color: 'red', fontWeight: 'bold' }}>
+        Remove Picture
+      </Text>
+    </TouchableOpacity>
+  </View>
+)}
     <Button
       title="Submit Observation"
       onPress={submit}
