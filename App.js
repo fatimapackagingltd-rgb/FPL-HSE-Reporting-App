@@ -3,8 +3,11 @@ import AuthScreen from './AuthScreen';
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, ScrollView,
-  TouchableOpacity, StyleSheet, SafeAreaView
+  TouchableOpacity, StyleSheet, SafeAreaView,
+  Image, Alert
 } from 'react-native';
+
+import * as ImagePicker from 'expo-image-picker';
 
 const GREEN = '#176B4B';
 
