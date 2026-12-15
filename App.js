@@ -70,6 +70,8 @@ const Options = ({ label, values, selected, onSelect }) => (
 
 export default function App() {
   const [page, setPage] = useState('Home');
+  const [observedEmployeeName, setObservedEmployeeName] = useState('');
+const [observedEmployeePF, setObservedEmployeePF] = useState('');
   const [type, setType] = useState('');
   const [observationImage, setObservationImage] = useState(null);
   const [observationPhotos, setObservationPhotos] = useState({});
@@ -461,6 +463,10 @@ const submit = async () => {
     employee_name: employeeProfile.employee_name,
     pf_number: employeeProfile.pf_number,
     employee_department_id: employeeProfile.department_id,
+    observed_employee_name: observedEmployeeName.trim(),
+    observed_employee_pf_number: observedEmployeePF.trim(),
+    observed_employee_name: observedEmployeeName.trim(),
+    observed_employee_pf_number: observedEmployeePF.trim(),
     department_id: selectedObservationDepartment,
     location_id: selectedLocation,
     observation_type_id: selectedType,
@@ -520,7 +526,8 @@ const submit = async () => {
   setDetails('');
   setArea('');
   setObservationImage(null);
-
+  setObservedEmployeeName('');
+  setObservedEmployeePF('');
   if (photoUploadError) {
     alert(
       'Observation submitted successfully. Report No: ' +
@@ -541,11 +548,12 @@ const submit = async () => {
 if (!currentUser) {
   return (
     <AuthScreen
-      onLogin={(user, profile) => {
-        setCurrentUser(user);
-        setEmployeeProfile(profile);
-        checkHSEAdmin();
-      }}
+      onLogin={async (user, profile) => {
+  setCurrentUser(user);
+  setEmployeeProfile(profile);
+  await loadDropdownData();
+  checkHSEAdmin();
+}}
     />
   );
 }
@@ -657,27 +665,26 @@ if (!currentUser) {
       UA / UC / Near Miss Reporting
     </Text>
 
-    <Field
-      label="Employee Name"
-      value={employeeProfile?.employee_name || ''}
-      placeholder="Employee Name"
-    />
 
-    <Field
-      label="PF Number"
-      value={employeeProfile?.pf_number || ''}
-      placeholder="PF Number"
-    />
+<Text style={styles.heading}>Observed Employee</Text>
 
-    <Text style={styles.label}>Employee Department</Text>
-    <Text>
-      {dbDepartments.find(
-        d => d.id === employeeProfile?.department_id
-      )?.name || 'Loading...'}
-    </Text>
+<Field
+  label="Observed Employee Name"
+  value={observedEmployeeName}
+  onChangeText={setObservedEmployeeName}
+  placeholder="Enter observed employee name"
+/>
+
+<Field
+  label="Observed Employee PF Number"
+  value={observedEmployeePF}
+  onChangeText={setObservedEmployeePF}
+  placeholder="Enter observed employee PF number"
+/>
+
 
     <Options
-      label="Observation Department"
+      label="Observed Employee Department"
       values={dbDepartments.map(d => d.name)}
       selected={
         dbDepartments.find(
