@@ -647,7 +647,7 @@ if (!currentUser) {
 {page === 'Report' && (
   <View>
     <Text style={styles.heading}>
-      HSE-06 Observation Card
+      HSE Observation Card
     </Text>
     <Text style={styles.subtitle}>
       UA / UC / Near Miss Reporting
