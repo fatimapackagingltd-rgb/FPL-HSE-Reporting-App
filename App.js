@@ -551,7 +551,11 @@ if (!currentUser) {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.header}>
-        <Text style={styles.logo}>FPL</Text>
+        <Image
+  source={require('./assets/FPL_Logo.png')}
+  style={styles.logo}
+  resizeMode="contain"
+/>
         <View>
           <Text style={styles.company}>
             FATIMA PACKAGING LIMITED
