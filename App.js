@@ -44,29 +44,38 @@ editable={!!onChangeText}
   </View>
 );
 
-const Options = ({ label, values, selected, onSelect }) => (
-  <View style={styles.field}>
-    <Text style={styles.label}>{label}</Text>
-    <View style={styles.options}>
-      {values.map(v => (
-        <TouchableOpacity
-          key={v}
-          onPress={() => onSelect(v)}
-          style={[
-            styles.option,
-            selected === v && styles.selected
-          ]}
-        >
-          <Text style={{
-            color: selected === v ? 'white' : GREEN
-          }}>
-            {v}
-          </Text>
-        </TouchableOpacity>
-      ))}
+
+const Options = ({ label, values, selected, onSelect }) => {
+  const sortedValues = [
+    ...values.filter(v => v !== 'Any Other'),
+    ...values.filter(v => v === 'Any Other')
+  ];
+
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.options}>
+        {sortedValues.map(v => (
+          <TouchableOpacity
+            key={v}
+            onPress={() => onSelect(v)}
+            style={[
+              styles.option,
+              selected === v && styles.selected
+            ]}
+          >
+            <Text style={{
+              color: selected === v ? 'white' : GREEN
+            }}>
+              {v}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
     </View>
-  </View>
-);
+  );
+};
+
 
 export default function App() {
   const [page, setPage] = useState('Home');
@@ -178,7 +187,9 @@ const loadHSEObservations = async () => {
       pf_number,
       area,
       observed_details,
-      corrective_actions,
+other_category,
+other_root_cause,
+corrective_actions,
       expected_improvements,
 review_comments,
 closure_evidence,
@@ -414,123 +425,175 @@ const loadDropdownData = async () => {
 };
 
   const [details, setDetails] = useState('');
+  const [correctiveActions, setCorrectiveActions] = useState('');
   const [area, setArea] = useState('');
   const [selectedObservationDepartment, setSelectedObservationDepartment] = useState('');
 const [selectedLocation, setSelectedLocation] = useState('');
 const [selectedType, setSelectedType] = useState('');
 const [selectedCategory, setSelectedCategory] = useState('');
 const [selectedRootCause, setSelectedRootCause] = useState('');
+const [otherCategory, setOtherCategory] = useState('');
+const [otherRootCause, setOtherRootCause] = useState('');
 
 
 const submit = async () => {
-  if (
-    !employeeProfile?.department_id ||
-    !selectedObservationDepartment ||
-    !selectedLocation ||
-    !selectedType ||
-    !selectedCategory ||
-    !selectedRootCause ||
-    !area.trim() ||
-    !details.trim()
-  ) {
-    alert('Please complete all required observation fields.');
-    return;
-  }
+  try {
+    const missingFields = [];
 
-  const { data: authData, error: authError } =
-    await supabase.auth.getUser();
+    if (!employeeProfile?.department_id)
+      missingFields.push('Employee Department');
+    if (!selectedObservationDepartment)
+      missingFields.push('Observation Department');
+    if (!selectedLocation)
+      missingFields.push('Location');
+    if (!selectedType)
+      missingFields.push('Observation Type');
+    if (!selectedCategory)
+      missingFields.push('Category');
+    if (!selectedRootCause)
+      missingFields.push('Root Cause');
+    if (!area.trim())
+      missingFields.push('Specific Area / Machine');
+    if (!details.trim())
+      missingFields.push('Observation Details');
+    if (!observedEmployeeName.trim())
+      missingFields.push('Observed Employee Name');
 
-  if (authError || !authData.user) {
-    alert('Your session has expired. Please log in again.');
-    return;
-  }
+    if (
+      dbCategories.find(c => c.id === selectedCategory)?.name === 'Any Other' &&
+      !otherCategory.trim()
+    ) {
+      missingFields.push('Specify Other Category');
+    }
 
-  const payload = {
-    reporter_id: authData.user.id,
-    employee_name: employeeProfile.employee_name,
-    pf_number: employeeProfile.pf_number,
-    employee_department_id: employeeProfile.department_id,
-    observed_employee_name: observedEmployeeName.trim(),
-    observed_employee_pf_number: observedEmployeePF.trim(),
-    observed_employee_name: observedEmployeeName.trim(),
-    observed_employee_pf_number: observedEmployeePF.trim(),
-    department_id: selectedObservationDepartment,
-    location_id: selectedLocation,
-    observation_type_id: selectedType,
-    category_id: selectedCategory,
-    root_cause_id: selectedRootCause,
-    area: area.trim(),
-    observed_details: details.trim(),
-    status: 'Submitted'
-  };
+    if (
+      dbRootCauses.find(r => r.id === selectedRootCause)?.name === 'Any Other' &&
+      !otherRootCause.trim()
+    ) {
+      missingFields.push('Specify Other Root Cause');
+    }
 
-  const { data, error } = await supabase
-    .from('observations')
-    .insert(payload)
-    .select()
-    .single();
+    if (missingFields.length > 0) {
+      alert('Please complete: ' + missingFields.join(', '));
+      return;
+    }
 
-  if (error) {
-    alert('Report submission failed: ' + error.message);
-    return;
-  }
-  let photoUploadError = null;
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser();
+
+    if (authError || !authData?.user) {
+      alert('Unable to identify logged-in employee. Please login again.');
+      return;
+    }
+
+    const payload = {
+      reporter_id: authData.user.id,
+      employee_name: employeeProfile.employee_name,
+      pf_number: employeeProfile.pf_number,
+      employee_department_id: employeeProfile.department_id,
+
+      observed_employee_name: observedEmployeeName.trim(),
+      observed_employee_pf_number: observedEmployeePF.trim(),
+
+      department_id: selectedObservationDepartment,
+      location_id: selectedLocation,
+      observation_type_id: selectedType,
+      category_id: selectedCategory,
+      root_cause_id: selectedRootCause,
+
+      other_category: otherCategory.trim(),
+      other_root_cause: otherRootCause.trim(),
+
+      area: area.trim(),
+      observed_details: details.trim(),
+      corrective_actions: correctiveActions.trim(),
+      status: 'Submitted'
+    };
+
+    const { data, error } = await supabase
+      .from('observations')
+      .insert(payload)
+      .select()
+      .single();
+
+    if (error) {
+      alert('Report submission failed: ' + error.message);
+      return;
+    }
+
+    let photoUploadError = null;
 
     if (observationImage) {
-    try {
-      if (!observationImage.base64) {
-        throw new Error('Photo data is missing. Please select the photo again.');
-      }
+      try {
+        if (!observationImage.base64) {
+          throw new Error('Photo data is missing. Please select the photo again.');
+        }
 
-      const mimeType = observationImage.mimeType || 'image/jpeg';
+        const mimeType = observationImage.mimeType || 'image/jpeg';
 
-      const extension =
-        mimeType === 'image/png' ? 'png' :
-        mimeType === 'image/webp' ? 'webp' : 'jpg';
+        const extension =
+          mimeType === 'image/png' ? 'png' :
+          mimeType === 'image/webp' ? 'webp' : 'jpg';
 
-      const filePath = `${data.id}/observation.${extension}`;
+        const filePath = `${data.id}/observation.${extension}`;
 
-      const { error: uploadError } = await supabase
-        .storage
-        .from('ua-uc-evidence')
-        .upload(
-          filePath,
-          decode(observationImage.base64),
-          {
-            contentType: mimeType,
-            upsert: false
-          }
-        );
+        const { error: uploadError } = await supabase
+          .storage
+          .from('ua-uc-evidence')
+          .upload(
+            filePath,
+            decode(observationImage.base64),
+            {
+              contentType: mimeType,
+              upsert: false
+            }
+          );
 
-      if (uploadError) {
+        if (uploadError) {
+          photoUploadError = uploadError.message;
+        }
+      } catch (uploadError) {
         photoUploadError = uploadError.message;
       }
-    } catch (uploadError) {
-      photoUploadError = uploadError.message;
     }
-  }
-    setReports(prev => [data, ...prev]);
-  setDetails('');
-  setArea('');
-  setObservationImage(null);
-  setObservedEmployeeName('');
-  setObservedEmployeePF('');
-  if (photoUploadError) {
-    alert(
-      'Observation submitted successfully. Report No: ' +
-      data.report_no +
-      '\n\nHowever, photo upload failed: ' +
-      photoUploadError
-    );
-  } else {
-    alert(
-      'Observation submitted successfully. Report No: ' +
-      data.report_no
-    );
-  }
 
-  setPage('Reports');
+    setReports(prev => [data, ...prev]);
+
+    setDetails('');
+    setCorrectiveActions('');
+    setArea('');
+    setObservationImage(null);
+    setObservedEmployeeName('');
+    setObservedEmployeePF('');
+    setSelectedObservationDepartment('');
+    setSelectedLocation('');
+    setSelectedType('');
+    setSelectedCategory('');
+    setSelectedRootCause('');
+    setOtherCategory('');
+    setOtherRootCause('');
+
+    if (photoUploadError) {
+      alert(
+        'Observation submitted successfully. Report No: ' +
+        data.report_no +
+        '\n\nHowever, photo upload failed: ' +
+        photoUploadError
+      );
+    } else {
+      alert(
+        'Observation submitted successfully. Report No: ' +
+        data.report_no
+      );
+    }
+
+    setPage('Reports');
+
+  } catch (error) {
+    alert('Submission error: ' + error.message);
+  }
 };
+
 
 if (!currentUser) {
   return (
@@ -696,42 +759,68 @@ if (!currentUser) {
         setSelectedLocation(item?.id || '');
       }}
     />
+<Options
+  label="Observation Type"
+  values={dbObservationTypes.map(t => t.name)}
+  selected={
+    dbObservationTypes.find(t => t.id === selectedType)?.name || ''
+  }
+  onSelect={value => {
+    const item = dbObservationTypes.find(t => t.name === value);
+    setSelectedType(item?.id || '');
+  }}
+/>
+  
+<Options
+  label="Category"
+  values={dbCategories.map(c => c.name)}
+  selected={
+    dbCategories.find(c => c.id === selectedCategory)?.name || ''
+  }
+  onSelect={value => {
+    const item = dbCategories.find(c => c.name === value);
+    setSelectedCategory(item?.id || '');
 
-    <Options
-      label="Observation Type"
-      values={dbObservationTypes.map(t => t.name)}
-      selected={
-        dbObservationTypes.find(t => t.id === selectedType)?.name || ''
-      }
-      onSelect={value => {
-        const item = dbObservationTypes.find(t => t.name === value);
-        setSelectedType(item?.id || '');
-      }}
-    />
+    if (value !== 'Any Other') {
+      setOtherCategory('');
+    }
+  }}
+/>
 
-    <Options
-      label="Category"
-      values={dbCategories.map(c => c.name)}
-      selected={
-        dbCategories.find(c => c.id === selectedCategory)?.name || ''
-      }
-      onSelect={value => {
-        const item = dbCategories.find(c => c.name === value);
-        setSelectedCategory(item?.id || '');
-      }}
-    />
+{dbCategories.find(c => c.id === selectedCategory)?.name === 'Any Other' && (
+  <TextInput
+    style={styles.input}
+    placeholder="Specify Other Category"
+    value={otherCategory}
+    onChangeText={setOtherCategory}
+  />
+)}
 
-    <Options
-      label="Root Cause"
-      values={dbRootCauses.map(r => r.name)}
-      selected={
-        dbRootCauses.find(r => r.id === selectedRootCause)?.name || ''
-      }
-      onSelect={value => {
-        const item = dbRootCauses.find(r => r.name === value);
-        setSelectedRootCause(item?.id || '');
-      }}
-    />
+<Options
+  label="Root Cause"
+  values={dbRootCauses.map(r => r.name)}
+  selected={
+    dbRootCauses.find(r => r.id === selectedRootCause)?.name || ''
+  }
+  onSelect={value => {
+    const item = dbRootCauses.find(r => r.name === value);
+    setSelectedRootCause(item?.id || '');
+
+    if (value !== 'Any Other') {
+      setOtherRootCause('');
+    }
+  }}
+/>
+
+{dbRootCauses.find(r => r.id === selectedRootCause)?.name === 'Any Other' && (
+  <TextInput
+    style={styles.input}
+    placeholder="Specify Other Root Cause"
+    value={otherRootCause}
+    onChangeText={setOtherRootCause}
+  />
+)}
+
 
     <Field
       label="Specific Area / Machine"
@@ -747,6 +836,13 @@ if (!currentUser) {
       placeholder="Describe the unsafe act or condition..."
       multiline
     />
+    <Field
+  label="Corrective Actions (Suggested or Done on Spot)"
+  value={correctiveActions}
+  onChangeText={setCorrectiveActions}
+  placeholder="Enter suggested corrective actions or actions taken on the spot..."
+  multiline
+/>
 <Text style={{
   fontWeight: 'bold',
   marginTop: 15,
@@ -815,8 +911,10 @@ if (!currentUser) {
             )}
 
             
+
 {reports.map(r => (
   <View style={styles.report} key={r.id}>
+
     <Text style={styles.reportTitle}>
       Report No: {r.report_no}
     </Text>
@@ -825,21 +923,38 @@ if (!currentUser) {
       Observation Date: {new Date(r.observed_at).toLocaleDateString()}
     </Text>
 
-    <Text>
-      Area / Machine: {r.area}
+    <Text style={{ fontWeight: 'bold', marginTop: 10 }}>
+      Area / Machine:
     </Text>
+    <Text>{r.area || 'Not provided'}</Text>
 
-    <Text>
+    <Text style={{ fontWeight: 'bold', marginTop: 10 }}>
       Observation Details:
     </Text>
+    <Text>{r.observed_details || 'Not provided'}</Text>
 
-    <Text>{r.observed_details}</Text>
-
-    <Text style={styles.status}>
-      Status: {r.status}
+    <Text style={{ fontWeight: 'bold', marginTop: 10 }}>
+      Corrective Actions:
     </Text>
+    <Text>{r.corrective_actions || 'Not provided'}</Text>
+
+    <Text style={{ fontWeight: 'bold', marginTop: 10 }}>
+      HSE Review Comments:
+    </Text>
+    <Text>{r.review_comments || 'Not provided'}</Text>
+
+    <Text style={{ fontWeight: 'bold', marginTop: 10 }}>
+      Corrective Action Closure Evidence / Comments:
+    </Text>
+    <Text>{r.closure_evidence || 'Not provided'}</Text>
+
+    <Text style={[styles.status, { marginTop: 12 }]}>
+      Current Status: {r.status}
+    </Text>
+
   </View>
 ))}
+
 
           </View>
         )}
@@ -993,13 +1108,19 @@ setPage('Home');
         Type: {r.observation_types?.name || 'N/A'}
       </Text>
 
-      <Text>
-        Category: {r.observation_categories?.name || 'N/A'}
-      </Text>
+      
+<Text>
+  Category: {r.other_category?.trim()
+    ? `${r.observation_categories?.name || 'Other'} - ${r.other_category}`
+    : r.observation_categories?.name || 'N/A'}
+</Text>
 
-      <Text>
-        Root Cause: {r.root_causes?.name || 'N/A'}
-      </Text>
+<Text>
+  Root Cause: {r.other_root_cause?.trim()
+    ? `${r.root_causes?.name || 'Other'} - ${r.other_root_cause}`
+    : r.root_causes?.name || 'N/A'}
+</Text>
+
 
       <Text>
         Area / Machine: {r.area || 'N/A'}
@@ -1130,12 +1251,8 @@ setPage('Home');
   </Text>
 </TouchableOpacity>
 
-      <Text style={{ fontWeight: 'bold', marginTop: 8 }}>
-        Expected Improvements:
-      </Text>
-      <Text>{r.expected_improvements || 'Not provided'}</Text>
 
-      
+     
       <Text style={styles.status}>
         Current Status: {r.status || 'Submitted'}
       </Text>
