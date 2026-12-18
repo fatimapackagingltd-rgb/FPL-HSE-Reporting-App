@@ -648,10 +648,7 @@ if (!currentUser) {
               title="View My Reports"
               onPress={() => setPage('Reports')}
             />
-            <Button
-            title="Test Supabase Connection"
-            onPress={testSupabase}
-            />
+           
           </View>
         )}
 
