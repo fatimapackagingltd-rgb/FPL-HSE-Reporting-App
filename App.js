@@ -686,7 +686,7 @@ if (!currentUser) {
     />
 
     <Options
-      label="Factory Location"
+      label="Area Location"
       values={dbLocations.map(l => l.name)}
       selected={
         dbLocations.find(l => l.id === selectedLocation)?.name || ''
