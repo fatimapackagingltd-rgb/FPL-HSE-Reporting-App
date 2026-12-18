@@ -171,13 +171,22 @@ export default function AuthScreen({ onLogin }) {
             placeholder="Enter employee name"
           />
 
-          <Text style={styles.label}>PF Number</Text>
-          <TextInput
-            style={styles.input}
-            value={pfNumber}
-            onChangeText={setPfNumber}
-            placeholder="Enter PF number"
-          />
+        
+<Text style={styles.label}>P Number</Text>
+<TextInput
+  style={styles.input}
+  value={pfNumber || 'FPL-'}
+  onChangeText={text => {
+    const number = text
+      .replace(/^FPL-/i, '')
+      .replace(/\D/g, '');
+
+    setPfNumber(number ? 'FPL-' + number : '');
+  }}
+  placeholder="FPL-15003"
+  autoCapitalize="characters"
+/>
+
         </>
       )}
 
