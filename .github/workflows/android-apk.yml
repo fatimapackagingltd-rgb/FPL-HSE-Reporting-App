@@ -1,3 +1,4 @@
+
 name: Build FPL HSE Android APK
 
 on:
@@ -24,7 +25,14 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Build Android APK
-        run: npx eas-cli@latest build --platform android --profile preview --non-interactive
+      - name: Build and download Android APK
+        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --output ./FPL-HSE-Reporting.apk
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Upload APK to GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: FPL-HSE-Reporting-APK
+          path: ./FPL-HSE-Reporting.apk
+          if-no-files-found: error
