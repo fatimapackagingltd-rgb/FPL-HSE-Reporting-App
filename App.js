@@ -1797,14 +1797,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12
   },
-  logo: {
-    backgroundColor: GREEN,
-    color: 'white',
-    fontSize: 22,
-    fontWeight: 'bold',
-    padding: 12,
-    borderRadius: 10
-  },
+ logo: {
+  width: 76,
+  height: 76,
+  resizeMode: 'contain'
+},
   company: {
     fontWeight: 'bold',
     fontSize: 12
