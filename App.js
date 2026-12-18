@@ -657,14 +657,14 @@ if (!currentUser) {
 <Text style={styles.heading}>Observed Employee</Text>
 
 <Field
-  label="Observed Employee Name"
+  label="Employee Name"
   value={observedEmployeeName}
   onChangeText={setObservedEmployeeName}
   placeholder="Enter observed employee name"
 />
 
 <Field
-  label="Observed Employee PF Number"
+  label="P Number"
   value={observedEmployeePF}
   onChangeText={setObservedEmployeePF}
   placeholder="Enter observed employee PF number"
@@ -672,7 +672,7 @@ if (!currentUser) {
 
 
     <Options
-      label="Observed Employee Department"
+      label="Department"
       values={dbDepartments.map(d => d.name)}
       selected={
         dbDepartments.find(
