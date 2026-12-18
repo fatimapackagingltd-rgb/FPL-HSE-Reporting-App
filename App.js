@@ -420,20 +420,7 @@ const [selectedLocation, setSelectedLocation] = useState('');
 const [selectedType, setSelectedType] = useState('');
 const [selectedCategory, setSelectedCategory] = useState('');
 const [selectedRootCause, setSelectedRootCause] = useState('');
-const testSupabase = async () => {
-  const { data, error } = await supabase
-    .from('departments')
-    .select('id, name')
-    .limit(1);
 
-  if (error) {
-    console.log('Supabase Error:', error.message);
-    alert('Connection test error: ' + error.message);
-  } else {
-    console.log('Supabase Connected:', data);
-    alert('Supabase connection successful!');
-  }
-};
 
 const submit = async () => {
   if (
