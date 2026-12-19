@@ -317,6 +317,22 @@ const updatePassword = async () => {
           Enter your new password below.
         </Text>
       )}
+
+{isRegister && registerMessage !== '' && (
+  <Text
+    style={{
+      color: registerMessage.startsWith('SUCCESS')
+        ? 'green'
+        : 'red',
+      fontWeight: 'bold',
+      textAlign: 'center',
+      marginVertical: 10,
+    }}
+  >
+    {registerMessage}
+  </Text>
+)}
+
 {isUpdate && passwordUpdateMessage !== '' && (
   <Text
     style={{
