@@ -55,66 +55,69 @@ export default function AuthScreen({ onLogin }) {
     }
   };
 
-  const register = async () => {
-    if (
-      !employeeName.trim() ||
-      !pfNumber.trim() ||
-      !email.trim() ||
-      !password ||
-      !confirmPassword ||
-      !departmentId
-    ) {
-      Alert.alert('Required', 'Please complete all fields.');
-      return;
-    }
+  
+const register = async () => {
+  setRegisterMessage('');
 
-    if (password.length < 6) {
-      Alert.alert('Password', 'Password must be at least 6 characters.');
-      return;
-    }
+  if (
+    !employeeName.trim() ||
+    !pfNumber.trim() ||
+    !email.trim() ||
+    !password ||
+    !confirmPassword ||
+    !departmentId
+  ) {
+    setRegisterMessage('Please complete all fields.');
+    return;
+  }
 
-    if (password !== confirmPassword) {
-      Alert.alert('Password', 'Passwords do not match.');
-      return;
-    }
+  if (password.length < 6) {
+    setRegisterMessage('Password must be at least 6 characters.');
+    return;
+  }
 
-    setLoading(true);
+  if (password !== confirmPassword) {
+    setRegisterMessage('Passwords do not match.');
+    return;
+  }
 
-    try {
-      const { error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          emailRedirectTo: RESET_URL,
-          data: {
-            full_name: employeeName.trim(),
-            pf_number: pfNumber.trim().toUpperCase(),
-            department_id: departmentId
-          }
+  setLoading(true);
+
+  try {
+    const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        emailRedirectTo: RESET_URL,
+        data: {
+          full_name: employeeName.trim(),
+          pf_number: pfNumber.trim().toUpperCase(),
+          department_id: departmentId
         }
-      });
+      }
+    });
 
-      if (error) throw error;
+    if (error) throw error;
 
-      Alert.alert(
-        'Registration Submitted',
-        'Please check your email and confirm your account. Your FPL account will remain pending until HSE approval.',
-        [{ text: 'OK', onPress: () => setMode('Login') }]
-      );
+    setRegisterMessage(
+      'SUCCESS: Registration submitted successfully. Please check your email Inbox, Spam or Junk folder and confirm your email address. Your account will remain pending until HSE approval.'
+    );
 
-      setEmployeeName('');
-      setPfNumber('');
-      setEmail('');
-      setPassword('');
-      setConfirmPassword('');
-      setDepartmentId('');
+    setEmployeeName('');
+    setPfNumber('');
+    setEmail('');
+    setPassword('');
+    setConfirmPassword('');
+    setDepartmentId('');
 
-    } catch (error) {
-      Alert.alert('Registration Error', error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (error) {
+    setRegisterMessage(
+      'ERROR: ' + (error.message || 'Registration failed.')
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   const login = async () => {
     if (!email.trim() || !password) {
