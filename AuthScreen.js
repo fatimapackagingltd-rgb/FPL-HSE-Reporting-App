@@ -198,48 +198,53 @@ export default function AuthScreen({ onLogin }) {
   };
 
   // Save new password
-  const updatePassword = async () => {
-    if (!password || !confirmPassword) {
-      Alert.alert('Required', 'Please enter and confirm your new password.');
-      return;
+ 
+const updatePassword = async () => {
+  if (!password || !confirmPassword) {
+    Alert.alert('Required', 'Please enter and confirm your new password.');
+    return;
+  }
+
+  if (password.length < 6) {
+    Alert.alert('Password', 'Password must be at least 6 characters.');
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    Alert.alert('Password', 'Passwords do not match.');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const { data, error } = await supabase.auth.updateUser({
+      password: password
+    });
+
+    if (error) {
+      throw error;
     }
 
-    if (password.length < 6) {
-      Alert.alert('Password', 'Password must be at least 6 characters.');
-      return;
-    }
+    Alert.alert(
+      'Password Updated',
+      'Your password has been changed successfully. Please log in using your new password.'
+    );
 
-    if (password !== confirmPassword) {
-      Alert.alert('Password', 'Passwords do not match.');
-      return;
-    }
+    setPassword('');
+    setConfirmPassword('');
+    setMode('Login');
 
-    setLoading(true);
+  } catch (error) {
+    Alert.alert(
+      'Password Update Error',
+      error.message || 'Unable to update password.'
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
-    try {
-      const { error } = await supabase.auth.updateUser({
-        password: password
-      });
-
-      if (error) throw error;
-
-      await supabase.auth.signOut();
-
-      setPassword('');
-      setConfirmPassword('');
-      setMode('Login');
-
-      Alert.alert(
-        'Password Updated',
-        'Your password has been changed successfully. Please log in using your new password.'
-      );
-
-    } catch (error) {
-      Alert.alert('Password Update Error', error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const isRegister = mode === 'Register';
   const isForgot = mode === 'ForgotPassword';
