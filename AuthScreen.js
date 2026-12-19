@@ -165,39 +165,40 @@ export default function AuthScreen({ onLogin }) {
   };
 
   // Send password reset email
-  const forgotPassword = async () => {
-    if (!email.trim()) {
-      Alert.alert(
-        'Email Required',
-        'Please enter your registered email address.'
-      );
-      return;
-    }
+  
+const forgotPassword = async () => {
+  setResetMessage('');
 
-    setLoading(true);
+  if (!email.trim()) {
+    setResetMessage('Please enter your registered email address.');
+    return;
+  }
 
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        email.trim(),
-        {
-          redirectTo: RESET_URL
-        }
-      );
+  setLoading(true);
 
-      if (error) throw error;
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      {
+        redirectTo: RESET_URL
+      }
+    );
 
-      Alert.alert(
-        'Reset Email Sent',
-        'Please check your email, including Spam or Junk, and open the password reset link.',
-        [{ text: 'OK', onPress: () => setMode('Login') }]
-      );
+    if (error) throw error;
 
-    } catch (error) {
-      Alert.alert('Password Reset Error', error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    setResetMessage(
+      'SUCCESS: Password reset email sent. Please check your Inbox, Spam or Junk folder.'
+    );
+
+  } catch (error) {
+    setResetMessage(
+      'ERROR: ' + (error.message || 'Unable to send reset email.')
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   // Save new password
  
