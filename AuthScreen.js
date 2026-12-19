@@ -70,13 +70,14 @@ export default function AuthScreen({ onLogin }) {
       const { error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: {
-          data: {
-            full_name: employeeName.trim(),
-            pf_number: pfNumber.trim(),
-            department_id: departmentId
-          }
-        }
+       options: {
+  emailRedirectTo: 'https://fatimapackagingltd-rgb.github.io/FPL-HSE-Reporting-App/',
+  data: {
+    full_name: employeeName.trim(),
+    pf_number: pfNumber.trim().toUpperCase(),
+    department_id: departmentId
+  }
+}
       });
 
       if (error) throw error;
