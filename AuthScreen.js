@@ -12,6 +12,7 @@ const RESET_URL =
 
 export default function AuthScreen({ onLogin }) {
   const [mode, setMode] = useState('Login');
+  const [passwordUpdateMessage, setPasswordUpdateMessage] = useState('');
   const [departments, setDepartments] = useState([]);
   const [employeeName, setEmployeeName] = useState('');
   const [pfNumber, setPfNumber] = useState('');
