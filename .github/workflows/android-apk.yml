@@ -25,10 +25,36 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Build and download Android APK
-        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --output ./FPL-HSE-Reporting.apk
+      - name: Build Android APK
+        id: eas-build
+        run: |
+          BUILD_OUTPUT=$(npx eas-cli@latest build \
+            --platform android \
+            --profile preview \
+            --non-interactive \
+            --wait \
+            --json)
+
+          echo "$BUILD_OUTPUT"
+
+          BUILD_URL=$(echo "$BUILD_OUTPUT" | node -e "
+          let input = '';
+          process.stdin.on('data', chunk => input += chunk);
+          process.stdin.on('end', () => {
+            const data = JSON.parse(input);
+            const build = Array.isArray(data) ? data[0] : data;
+            console.log(build.artifacts.applicationArchiveUrl);
+          });
+          ")
+
+          echo "apk_url=$BUILD_URL" >> "$GITHUB_OUTPUT"
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Download Android APK
+        run: |
+          curl -L "${{ steps.eas-build.outputs.apk_url }}" \
+            -o ./FPL-HSE-Reporting.apk
 
       - name: Upload APK to GitHub
         uses: actions/upload-artifact@v4
