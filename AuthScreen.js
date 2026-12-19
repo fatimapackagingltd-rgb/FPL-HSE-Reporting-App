@@ -298,7 +298,20 @@ const updatePassword = async () => {
           Enter your new password below.
         </Text>
       )}
-
+{isUpdate && passwordUpdateMessage !== '' && (
+  <Text
+    style={{
+      color: passwordUpdateMessage.startsWith('SUCCESS')
+        ? 'green'
+        : 'red',
+      fontWeight: 'bold',
+      textAlign: 'center',
+      marginVertical: 10,
+    }}
+  >
+    {passwordUpdateMessage}
+  </Text>
+)}
       {isRegister && (
         <>
           <Text style={styles.label}>Employee Name</Text>
