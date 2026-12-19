@@ -294,7 +294,20 @@ const updatePassword = async () => {
           reset link.
         </Text>
       )}
-
+{isForgot && resetMessage !== '' && (
+  <Text
+    style={{
+      color: resetMessage.startsWith('SUCCESS')
+        ? 'green'
+        : 'red',
+      fontWeight: 'bold',
+      textAlign: 'center',
+      marginVertical: 10,
+    }}
+  >
+    {resetMessage}
+  </Text>
+)}
       {isUpdate && (
         <Text style={styles.instruction}>
           Enter your new password below.
