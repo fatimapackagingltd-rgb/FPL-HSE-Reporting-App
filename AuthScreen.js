@@ -200,51 +200,61 @@ export default function AuthScreen({ onLogin }) {
 
   // Save new password
  
+
 const updatePassword = async () => {
+  setPasswordUpdateMessage('');
+
   if (!password || !confirmPassword) {
-    Alert.alert('Required', 'Please enter and confirm your new password.');
+    setPasswordUpdateMessage('Please enter and confirm your new password.');
     return;
   }
 
   if (password.length < 6) {
-    Alert.alert('Password', 'Password must be at least 6 characters.');
+    setPasswordUpdateMessage('Password must be at least 6 characters.');
     return;
   }
 
   if (password !== confirmPassword) {
-    Alert.alert('Password', 'Passwords do not match.');
+    setPasswordUpdateMessage('Passwords do not match.');
     return;
   }
 
   setLoading(true);
 
   try {
-    const { data, error } = await supabase.auth.updateUser({
+    const { data: { session }, error: sessionError } =
+      await supabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session) {
+      throw new Error(
+        'Recovery session not found. Please request a new password reset email.'
+      );
+    }
+
+    const { error } = await supabase.auth.updateUser({
       password: password
     });
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
-    Alert.alert(
-      'Password Updated',
-      'Your password has been changed successfully. Please log in using your new password.'
+    setPasswordUpdateMessage(
+      'SUCCESS: Your password has been updated. Please log in with your new password.'
     );
 
     setPassword('');
     setConfirmPassword('');
-    setMode('Login');
 
   } catch (error) {
-    Alert.alert(
-      'Password Update Error',
-      error.message || 'Unable to update password.'
+    setPasswordUpdateMessage(
+      'ERROR: ' + (error.message || 'Password update failed.')
     );
   } finally {
     setLoading(false);
   }
 };
+
 
 
   const isRegister = mode === 'Register';
